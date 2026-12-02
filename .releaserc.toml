@@ -1,0 +1,21 @@
+# python-semantic-release configuration (https://python-semantic-release.readthedocs.io/).
+#
+# Versions come from Conventional Commit messages on `main`, and live only in git tags
+# (vX.Y.Z) and GitHub Releases: there is no version file and no CHANGELOG.md, so the release
+# job never has to push a commit to the protected `main` branch. See CONTRIBUTING.md.
+#
+#   fix:/perf: -> patch, feat: -> minor, breaking change (`!` or BREAKING CHANGE footer)
+#   -> minor while on 0.x (major_on_zero = false), anything else -> no release.
+
+[semantic_release]
+allow_zero_version = true
+major_on_zero = false # stay on 0.x until we deliberately release 1.0.0
+tag_format = "v{version}"
+
+[semantic_release.branches.main]
+match = "main"
+prerelease = false
+
+[semantic_release.changelog]
+# Release notes only: leave merge commits out of them.
+exclude_commit_patterns = ['''Merge pull request .*''', '''Merge branch .*''']

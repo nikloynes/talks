@@ -1,0 +1,90 @@
+name: Version preview
+
+# Comments on each PR into main with the version that merging it would release.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: version-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Version preview
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # to post the preview comment
+    steps:
+      # semantic-release only releases from main, so check out main and merge the PR into it
+      # locally to see what the release would be after merging. The CI "conventions" check
+      # makes sure a squash merge (which uses the PR title) releases the same level.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.base_ref }}
+          persist-credentials: false
+
+      - name: Merge PR into base locally
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git fetch --no-tags origin "$HEAD_SHA"
+          git merge --no-ff --no-edit "$HEAD_SHA"
+
+      - name: Work out the next version (no changes made)
+        id: release
+        uses: python-semantic-release/python-semantic-release@b700dbeb1f431a0fcc30a79f3f0869407fe07278 # v10.7.0
+        with:
+          config_file: .releaserc.toml
+          github_token: ${{ github.token }}
+          no_operation_mode: "true"
+          commit: "false"
+          tag: "true"
+          push: "false"
+          changelog: "false"
+          vcs_release: "false"
+          build: "false"
+
+      - name: Write the preview
+        env:
+          RELEASED: ${{ steps.release.outputs.released }}
+          VERSION: ${{ steps.release.outputs.version }}
+          PREVIOUS_VERSION: ${{ steps.release.outputs.previous_version }}
+          RELEASE_NOTES: ${{ steps.release.outputs.release_notes }}
+        run: |
+          current="${PREVIOUS_VERSION:+\`v$PREVIOUS_VERSION\`}"
+          if [ "$RELEASED" = "true" ]; then
+            result="\`v$VERSION\`"
+          else
+            result="no release (only commits like \`docs:\`, \`ci:\`, \`chore:\`)"
+          fi
+          {
+            echo "## Version preview"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| current | ${current:-none yet} |"
+            echo "| after merge | $result |"
+            if [ "$RELEASED" = "true" ]; then
+              echo
+              echo "<details><summary>Release notes</summary>"
+              echo
+              echo "$RELEASE_NOTES"
+              echo
+              echo "</details>"
+            fi
+          } > version-preview.md
+          cat version-preview.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post version preview as a PR comment
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+        with:
+          header: version-preview
+          path: version-preview.md

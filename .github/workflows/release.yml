@@ -1,0 +1,49 @@
+name: Release
+
+# On every push to main, python-semantic-release reads the Conventional Commit messages since
+# the last vX.Y.Z tag and, if any warrant a release (fix:, perf:, feat:, breaking changes),
+# tags the commit vX.Y.Z and creates a GitHub Release with the release notes.
+#
+# It never commits: there is no version file and no CHANGELOG.md, because main is protected
+# by a ruleset that only accepts changes through PRs. Tags aren't covered by that ruleset.
+# Configuration lives in .releaserc.toml.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Semantic release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the tag and create the GitHub Release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history and tags, so semantic-release can read all commits
+          ref: ${{ github.ref_name }}
+          persist-credentials: false # semantic-release pushes the tag with github_token
+
+      # Release from exactly the commit that triggered this run, even if main has moved on.
+      - name: Reset to the triggering commit
+        run: git reset --hard "$GITHUB_SHA"
+
+      - name: Tag and create GitHub Release
+        uses: python-semantic-release/python-semantic-release@b700dbeb1f431a0fcc30a79f3f0869407fe07278 # v10.7.0
+        with:
+          config_file: .releaserc.toml
+          github_token: ${{ github.token }}
+          commit: "false"
+          tag: "true"
+          push: "true"
+          changelog: "false"
+          vcs_release: "true"
+          build: "false"

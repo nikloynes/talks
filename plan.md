@@ -106,8 +106,10 @@ The branch type matches the PR's main commit type.
   (`pre-commit install` installs both stages), plus basic file hygiene hooks.
 - **In CI, on every PR:**
   - every commit in the PR is checked against Conventional Commits (as in the reference);
-  - the PR title is checked the same way (squash merges are allowed here);
-  - the branch name must match `<type>/…` with one of the types above;
+  - the PR title is checked the same way (squash merges are allowed here), and must release
+    the same level as the commits (breaking > `feat` > `fix`/`perf` > anything else), so a
+    squash merge and a merge commit release the same version;
+  - the branch name must match `<type>/…`, with the PR title's type;
   - pre-commit runs on all files.
 - **Version preview:** a sticky PR comment shows the current version and the version that
   merging the PR would release (as in the reference).
@@ -125,7 +127,9 @@ bypass actors, so that push would be refused. Tags aren't covered by the ruleset
 
 - the version lives only in git tags (there is no version file to bump);
 - the changelog is the list of GitHub Releases, not a `CHANGELOG.md` file;
-- versions start at `0.x` (the first `feat:` gives `v0.1.0`).
+- versions start at `0.x`. With no tags yet, semantic-release makes a baseline `v0.0.0`
+  ("Initial Release") on the first push to `main` after chunk 1, and the first `feat:` then
+  gives `v0.1.0`.
 
 If you later want a `CHANGELOG.md` in the repo, it needs a GitHub App that is allowed to
 bypass the ruleset, as the reference describes. That is a settings change for you to make.
@@ -147,25 +151,28 @@ global install). Exact flags (tag-only, no commit) get verified in chunk 1's PR.
 ## Chunks (one PR each, in order)
 
 ### 0. This plan — `docs/plan`
-- [ ] Add `plan.md`. Review and adjust the chunks before any work starts. (`docs:` → no
+- [x] Add `plan.md`. Review and adjust the chunks before any work starts. (`docs:` → no
       release.)
 
 ### 1. Conventional commits and automatic releases — `ci/conventional-commits-and-releases`
-- [ ] `.pre-commit-config.yaml`: `conventional-pre-commit` (commit-msg stage), plus
-      trailing-whitespace, end-of-file, check-yaml, merge-conflict and large-file hooks.
-- [ ] `.github/workflows/ci.yml`: pre-commit on all files; on PRs, check every commit
-      message, the PR title and the branch name.
-- [ ] `.github/workflows/release.yml`: python-semantic-release on push to `main` → tag and
+- [x] `.pre-commit-config.yaml`: `conventional-pre-commit` (commit-msg stage, limited to
+      the types semantic-release understands), plus trailing-whitespace, end-of-file,
+      line-ending, check-yaml/toml, merge-conflict and large-file (2 MB) hooks.
+- [x] `.github/workflows/ci.yml`: pre-commit on all files; on PRs,
+      `.github/scripts/check-pr-conventions.sh` checks every commit message, the PR title
+      (format and release level) and the branch name.
+- [x] `.github/workflows/release.yml`: python-semantic-release on push to `main` → tag and
       GitHub Release (no commit to `main`), `contents: write` on that job only.
-- [ ] `.github/workflows/version-preview.yml`: sticky "Version preview" comment on each PR.
-- [ ] semantic-release config: `tag_format = "v{version}"`, `allow_zero_version = true`,
+- [x] `.github/workflows/version-preview.yml`: sticky "Version preview" comment on each PR.
+- [x] semantic-release config (`.releaserc.toml`): `tag_format = "v{version}"`, `allow_zero_version = true`,
       `major_on_zero = false`, releases only from `main`.
-- [ ] `.github/pull_request_template.md`, `CONTRIBUTING.md` (workflow, naming, versioning
+- [x] `.github/pull_request_template.md`, `CONTRIBUTING.md` (workflow, naming, versioning
       tables above) and a repo `CLAUDE.md` for agents (rules: never bump versions or tag by
       hand, never merge, one chunk per PR).
 - Check: CI passes on the PR; deliberately bad commit/title/branch examples fail the hook
-  and CI locally (shown in the PR); the version preview comment appears, saying "no release"
-  (this PR is `ci:`).
+  and CI locally (shown in the PR); the version preview comment appears. Because there are
+  no tags yet, it shows the baseline `v0.0.0`; after that, `ci:`/`docs:` PRs show "no
+  release".
 
 ### 2. Quarto project skeleton — `feat/quarto-skeleton`
 - [ ] `talks/_quarto.yml`: `project.type: website`, site title, navbar link to the repo,
