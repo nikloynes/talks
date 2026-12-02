@@ -1,38 +1,76 @@
 # Plan: Quarto talks, rendered and published by GitHub Actions
 
-Goal: create a new talk by adding one folder with one `index.qmd`, then push. CI renders every
-PR and, on merge to `main`, publishes the site (a talk index page + each talk as reveal.js
-slides) to GitHub Pages.
+Goal: create a new talk with one command (or by adding one folder with one `index.qmd`), then
+push. CI renders every PR and, on merge to `main`, publishes the site (a talk index page + each
+talk as reveal.js slides) to GitHub Pages.
 
-Reference: [paddyroddy/talks](https://github.com/paddyroddy/talks). We copy only its
-*mechanism*, not its content, branding or personal tooling.
+Two sources:
 
-## What we take from the reference, and what we drop
+- **Mechanism** from [paddyroddy/talks](https://github.com/paddyroddy/talks): project layout,
+  talk listing, CI. Only the mechanism is copied: none of his content, branding or personal
+  tooling.
+- **Look and feel** from [nikloynes/destiny-arcforum-slides](https://github.com/nikloynes/destiny-arcforum-slides)
+  (itself based on the [UCL ARC Quarto slides template](https://github.com/UCL-ARC/assets-and-templates/tree/main/quarto-slides)):
+  black background, ARC banner, title-slide partial, `style.css`. Only the template is
+  copied: none of the DESTinY talk content.
 
-| Reference repo has | Here |
+## Repo layout and URLs
+
+The Quarto project lives in `talks/`, not at the repo root. The site root is `talks/`, so
+nothing doubles up in the URL:
+
+```text
+talks/                          ← repo root (README, plan.md, LICENSE, .github/, scripts/)
+└── talks/                      ← Quarto project root = site root
+    ├── _quarto.yml             shared settings for every talk
+    ├── _assets/                css, title-slide partial, ARC images
+    ├── _template/index.qmd     starter talk (never published: `_` prefix)
+    ├── index.qmd               the talk listing page
+    ├── 404.qmd
+    └── my-talk/index.qmd       ← https://nikloynes.github.io/talks/my-talk/
+```
+
+(GitHub Pages serves a project repo at `https://<user>.github.io/<repo>/`. If the project sat at
+the repo root with talks in a `talks/` sub-folder, URLs would be `.../talks/talks/my-talk/`.)
+
+## What we take from the mechanism reference, and what we drop
+
+| paddyroddy/talks has | Here |
 | --- | --- |
-| Quarto `website` project; shared reveal.js defaults in `_quarto.yaml` | **Keep** (trimmed to a small set of defaults) |
-| One folder per talk: `<slug>/index.qmd` with front matter | **Keep** |
+| Quarto `website` project; shared reveal.js defaults in `_quarto.yaml` | **Keep** (settings from the ARC template instead of his) |
+| One folder per talk: `<slug>/index.qmd` with front matter | **Keep** (inside `talks/`) |
 | Root `index.qmd` listing all talks in a table, sorted by date | **Keep** |
 | `404.qmd` | **Keep** |
 | Publish via his composite action → `quarto publish gh-pages` (needs a hand-made `gh-pages` branch and `contents: write`) | **Replace** with the official `actions/upload-pages-artifact` + `actions/deploy-pages` (no extra branch, least privilege) |
 | Render on PRs, publish only on `main` | **Keep** |
-| GoatCounter analytics, human.json, logo, custom SCSS, hide-title-slide JS | **Drop** |
+| GoatCounter analytics, human.json, his logo/SCSS, hide-title-slide JS | **Drop** |
 | Slugify Lua filter + QR-code include | **Drop** (maybe later, chunk 5) |
 | Jupyter execution + cache + `requirements.txt` | **Drop for now** (optional, chunk 5) |
-| Vale, typos, prettier, pre-commit via his hooks repo, Renovate, add-to-project, lychee links | **Drop** (lightweight equivalents possibly in chunk 5) |
+| Vale, typos, prettier, pre-commit via his hooks repo, Renovate, add-to-project, lychee links | **Drop** (lightweight equivalents possibly in chunks 4–5) |
 | All talks, figures, extensions | **Not copied** |
+
+## What we take from the ARC template
+
+| destiny-arcforum-slides has | Here |
+| --- | --- |
+| `_quarto.yml` reveal.js settings (incremental, slide numbers, margin, black bg/white text, mermaid `neutral`, `markdown+emoji`) | **Keep**, moved into the shared `talks/_quarto.yml` |
+| `css/style.css` (title size, inverted banner/logo, helper classes: `.compressed-list`, `.no-bullet`, `.vcenter`, `.small-caption`, `.fade-dim`, mermaid/table fixes) | **Keep** → `talks/_assets/css/style.css` |
+| `templates/title-slide.html` partial, including the credit line to the ARC template | **Keep** → `talks/_assets/templates/title-slide.html` |
+| `images/arc-banner.svg`, `images/arc-logo.svg`, `images/placeholder.svg` | **Keep** → `talks/_assets/images/` |
+| Two entry files (`banner-slides.qmd`, `logo-slides.qmd`) that `include` a shared `_content.qmd` | **Simplify**: one `index.qmd` per talk; banner is the default, logo is a front-matter switch (see below) |
+| `_content.qmd`, `_deet-*.qmd`, `sagar_map.py`, talk images, `package.json` | **Not copied** |
 
 ### Simplified template logic
 
-The reference has no explicit template: you copy an old talk and edit it. Here:
-
-- All shared slide settings live in `_quarto.yml`, so a talk's `index.qmd` holds only its front
-  matter and slides.
-- `_template/index.qmd` is a commented starter talk. Quarto ignores `_`-prefixed paths, so it
-  is never published.
-- `scripts/new-talk.sh "My Talk Title"` copies the template into `talks/<slug>/` (or
-  `<slug>/` at the root, decided in chunk 2) and fills in the title and today's date.
+- All shared settings, CSS, the title-slide partial and the ARC images are wired up once in
+  `talks/_quarto.yml`. A talk's `index.qmd` holds only its front matter and slides; no
+  per-talk `format:` block is needed.
+- The banner style is the default. A talk that wants the logo style sets one front-matter
+  key; anything else can still be overridden per talk.
+- `talks/_template/index.qmd` is a commented starter talk with placeholder slides that show
+  the helper classes. Quarto ignores `_`-prefixed paths, so it is never published.
+- `scripts/new-talk.sh "My Talk Title"` creates `talks/<slug>/index.qmd` from the template,
+  with the title and today's date filled in. It refuses to overwrite an existing talk.
 
 ## Prerequisites (you, not a PR)
 
@@ -49,30 +87,36 @@ The reference has no explicit template: you copy an old talk and edit it. Here:
 - [ ] Add `plan.md`. Review and adjust the chunks before any work starts.
 
 ### 1. Quarto project skeleton — `feat/quarto-skeleton`
-- [ ] `_quarto.yml`: `project.type: website`, site title, navbar link to the repo, minimal
-      `format.revealjs` defaults (theme, slide numbers, footer = talk title, 16:9 size).
-- [ ] `index.qmd`: table listing of talks (title, subtitle/event, date), newest first.
-- [ ] `404.qmd`.
+- [ ] `talks/_quarto.yml`: `project.type: website`, site title, navbar link to the repo,
+      `format.revealjs` set to plain defaults for now (the ARC look comes in chunk 2).
+- [ ] `talks/index.qmd`: table listing of talks (title, subtitle/event, date), newest first.
+- [ ] `talks/404.qmd`.
 - [ ] `.gitignore` for `_site/`, `.quarto/`, `*.quarto_ipynb`.
-- [ ] README: how to preview locally (`quarto preview`) and how the repo is laid out.
-- Check: `quarto render` succeeds locally and produces `_site/index.html`.
+- [ ] README: how to preview locally (`quarto preview talks`) and the repo layout.
+- Check: `quarto render talks` succeeds locally and produces `talks/_site/index.html`.
 
-### 2. Talk template + scaffolding — `feat/talk-template`
-- [ ] `_template/index.qmd`: front matter (`title`, `subtitle`, `author`, `date`,
-      `institute`, `format: revealjs`) and a few example slides (sections, columns,
-      incremental list, code block, speaker notes), all placeholder text.
+### 2. ARC talk template + scaffolding — `feat/talk-template`
+- [ ] Port the ARC template's settings into `talks/_quarto.yml`, and its CSS, title-slide
+      partial and images into `talks/_assets/` (paths resolved from the project root so every
+      talk folder picks them up).
+- [ ] Banner/logo choice as a single front-matter switch, banner by default.
+- [ ] Style the listing page to match (dark).
+- [ ] `talks/_template/index.qmd`: front matter (`title`, `subtitle`, `author`, `institute`,
+      `date`) and a few placeholder slides (sections, columns, incremental list, helper
+      classes, code block, mermaid, speaker notes).
 - [ ] `scripts/new-talk.sh`: slugify the title, refuse to overwrite, copy the template,
-      substitute title and date.
-- [ ] One placeholder talk generated by the script, to prove the listing and rendering
-      work end to end (delete it or mark it `draft: true` once a real talk exists).
+      fill in the title and date.
+- [ ] One placeholder talk made with the script, to prove the listing and rendering work end
+      to end (delete it or mark it `draft: true` once a real talk exists).
 - [ ] README: "Create a new talk" section.
-- Check: the script runs; `quarto render` shows the talk in the listing and as slides.
+- Check: the script runs; `quarto render talks` shows the talk in the listing, and its slides
+  look like the DESTinY deck (title slide, banner, colours). Screenshots in the PR.
 
 ### 3. CI: render on PR, deploy on `main` — `ci/render-and-publish`
 - [ ] `.github/workflows/publish.yml`:
   - triggers: `pull_request`, `push` to `main`, `workflow_dispatch`;
-  - `build` job: checkout → `quarto-dev/quarto-actions/setup` → `quarto render` →
-    `actions/upload-pages-artifact` (`_site/`);
+  - `build` job: checkout → `quarto-dev/quarto-actions/setup` → `quarto render talks` →
+    `actions/upload-pages-artifact` (`talks/_site/`);
   - `deploy` job (only on `main`): `actions/deploy-pages`, `environment: github-pages`;
   - permissions: `contents: read` by default; `pages: write` + `id-token: write` on deploy
     only;
@@ -86,16 +130,24 @@ The reference has no explicit template: you copy an old talk and edit it. Here:
 - [ ] Optional: minimal pre-commit (end-of-file, trailing whitespace, yamllint) + a CI job.
 
 ### 5. Optional extras — one small PR each, only if wanted
-- [ ] Executable code cells (Python/Jupyter) with `requirements.txt` + freeze/cache.
+- [ ] **Executable code cells.** Quarto can *run* code in a slide at render time (e.g. a
+      Python block that draws a chart with matplotlib; its output, not the code, ends up on
+      the slide). That needs Python and the packages installed in CI, plus caching so renders
+      stay fast. Plain code shown as text needs none of this. Not needed for the ARC template
+      as it stands; add it when a talk needs it.
 - [ ] QR code slide include that links to the talk's published URL.
 - [ ] Link checking (lychee) on PRs.
-- [ ] Custom theme/logo/branding.
 - [ ] PR preview deployments.
 
-## Open questions for review
+## Decisions
 
-1. Talk folders at the repo root (as in the reference) or under `talks/`? I'd suggest
-   `talks/`, which keeps the root tidy; URLs become `/talks/<slug>/`.
-2. Do any talks need executable code soon (decides whether chunk 5's Jupyter item moves up)?
-3. Which base reveal.js theme (e.g. `default`, `simple`, `dark`)?
-4. How do we handle the private-repo Pages prerequisite: make public, or upgrade?
+1. Talks live under `talks/`, which is also the Quarto project root, so URLs are
+   `https://nikloynes.github.io/talks/<slug>/` (no `talks/talks/`).
+2. No executable code for now (chunk 5, on demand).
+3. Look and feel: the ARC template from `nikloynes/destiny-arcforum-slides`, banner style by
+   default.
+
+## Still open
+
+- How to handle the private-repo Pages prerequisite: make the repo public, or upgrade?
+  Needed before chunk 3 goes live, not before chunks 1–2.
