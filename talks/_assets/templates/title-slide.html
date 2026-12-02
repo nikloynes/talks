@@ -1,0 +1,26 @@
+<section id="$idprefix$title-slide"$for(title-slide-attributes/pairs)$ $it.key$="$it.value$"$endfor$>
+    <h1 class="title">$title$</h1>
+  $if(subtitle)$
+    <p class="subtitle">$subtitle$</p>
+  $endif$
+  $if(title-image)$
+    <figure>
+      <img src="$title-image$" $if(title-image-width)$width="$title-image-width$"$endif$ />
+  $if(title-image-caption)$
+      <figcaption style="font-size: 60%; color: #555;">$title-image-caption$</figcaption>
+  $endif$
+    </figure>
+  $endif$
+  $for(author)$
+    <p class="author">$author$</p>
+  $endfor$
+  $for(institute)$
+    <p class="institute" style="color: #999;">$institute$</p>
+  $endfor$
+  $if(date)$
+    <p class="date">$date$</p>
+  $endif$
+  <p style="position: absolute; bottom: -100px; left: 50%; transform: translateX(-50%); font-size: 0.4em; color: grey; white-space: nowrap;">
+    <a href="https://github.com/UCL-ARC/assets-and-templates/tree/main/quarto-slides" style="color: #2196F3;">Thanks to Matt Graham's ARC Quarto Slides template!</a>
+  </p>
+</section>

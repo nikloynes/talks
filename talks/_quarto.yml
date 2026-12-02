@@ -2,6 +2,9 @@
 # talks/<slug>/index.qmd is published at https://nikloynes.github.io/talks/<slug>/.
 project:
   type: website
+  resources:
+    # Used by reveal.js at runtime, so Quarto doesn't discover and copy it by itself.
+    - _assets/images/arc-banner.svg
 
 website:
   title: Talks
@@ -14,10 +17,29 @@ website:
         href: https://github.com/nikloynes/talks
         aria-label: Source on GitHub
 
-# Slide settings shared by every talk. Because revealjs is the only project format, a talk's
-# index.qmd needs no `format:` key. The listing page and the 404 page choose `format: html`
-# in their own front matter. (Listing html here too would render every talk twice, to the
-# same index.html.)
+# Slide settings shared by every talk: the UCL ARC template (black background, ARC banner
+# across the top), as in nikloynes/destiny-arcforum-slides. Because revealjs is the only
+# project format, a talk's index.qmd needs no `format:` key. The listing page and the 404
+# page choose `format: html` in their own front matter. (Listing html here too would render
+# every talk twice, to the same index.html.)
 format:
   revealjs:
+    theme: dark
+    backgroundColor: "#000000"
+    color: "#ffffff"
+    css: /_assets/css/style.css
+    template-partials:
+      - /_assets/templates/title-slide.html
+    # The ARC banner behind every slide (inverted to white by style.css). reveal.js reads
+    # this path at runtime, relative to the talk's page: every talk sits one folder deep.
+    # For the logo style instead, see _template/index.qmd.
+    parallax-background-image: ../_assets/images/arc-banner.svg
+    incremental: true
     slide-number: true
+    margin: 0.15
+    view-distance: 100
+    mermaid:
+      theme: neutral
+
+# :emoji: shortcodes in every page.
+from: markdown+emoji

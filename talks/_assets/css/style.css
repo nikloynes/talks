@@ -1,0 +1,91 @@
+.reveal h1.title {
+  font-size: 170%;
+}
+
+.reveal .slides section .compressed-list li {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.reveal .slides section .no-bullet li {
+  list-style-type: none;
+}
+
+.reveal div.backgrounds {
+  background-repeat: no-repeat;
+  background-size: 100%;
+  background-position: top;
+  filter: invert(100%);
+}
+
+.reveal .slide-logo {
+  height: 105px !important;
+  width: 187px !important;
+  max-width: unset !important;
+  max-height: unset !important;
+  filter: invert(100%);
+}
+
+.reveal blockquote {
+  font-size: 2vw;      /* scales with viewport width */
+  line-height: 1.2;
+  max-width: 90vw;     /* prevents overflow */
+  margin: 0 auto;      /* centers the blockquote */
+  color: #fff;         /* ensures white text on black background */
+  background: none;    /* removes default background */
+  border-left: 4px solid #fff;
+  padding-left: 1em;
+}
+
+.small-caption {
+  font-size: 0.5em;
+  display: block;
+  text-align: center;
+  color: #ccc; /* optional: adjust for contrast */
+}
+
+.vcenter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60vh; /* adjust as needed */
+  font-size: 1.5em; /* optional */
+}
+
+.reveal .slides .fragment.fade-dim {
+  opacity: 1;
+  visibility: inherit;
+}
+.reveal .slides .fragment.fade-dim.visible {
+  opacity: 0.1;
+  visibility: inherit;
+}
+
+/* Mermaid diagrams: keep chunks at slide level (not inside ::: divs) */
+.reveal .slides section.mermaid-slide .cell-output-display {
+  text-align: center;
+}
+
+.reveal .slides section.mermaid-slide {
+  overflow: visible;
+}
+
+.reveal .slides section.mermaid-slide svg.mermaid-js {
+  display: block;
+  margin: 0 auto;
+  max-width: 95%;
+  max-height: 58vh;
+  width: auto;
+  height: auto !important;
+}
+
+.reveal .slides table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.reveal .slides table th,
+.reveal .slides table td {
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
