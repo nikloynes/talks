@@ -175,12 +175,17 @@ global install). Exact flags (tag-only, no commit) get verified in chunk 1's PR.
   release".
 
 ### 2. Quarto project skeleton — `feat/quarto-skeleton`
-- [ ] `talks/_quarto.yml`: `project.type: website`, site title, navbar link to the repo,
-      `format.revealjs` set to plain defaults for now (the ARC look comes in chunk 3).
-- [ ] `talks/index.qmd`: table listing of talks (title, subtitle/event, date), newest first.
-- [ ] `talks/404.qmd`.
-- [ ] `.gitignore` for `_site/`, `.quarto/`, `*.quarto_ipynb`.
-- [ ] README: how to preview locally (`quarto preview talks`) and the repo layout.
+- [x] `talks/_quarto.yml`: `project.type: website`, site title, `site-url` (so the 404
+      page's links work under `/talks/`), navbar link to the repo, `format.revealjs` set to
+      plain defaults for now (the ARC look comes in chunk 3). `revealjs` is the *only*
+      project format, so talks need no `format:` key; listing `html` there as well would
+      render each talk twice to the same `index.html`. The listing and 404 pages set
+      `format: html` themselves.
+- [x] `talks/index.qmd`: table listing of talks (date, title, subtitle as "Event", author),
+      newest first.
+- [x] `talks/404.qmd`.
+- [x] `.gitignore` for `_site/`, `.quarto/`, `*.quarto_ipynb`.
+- [x] README: how to preview locally (`quarto preview talks`) and the repo layout.
 - Check: `quarto render talks` succeeds locally and produces `talks/_site/index.html`.
   On merge this is the first `feat:`, so the first release is `v0.1.0`.
 

@@ -1,0 +1,23 @@
+# Quarto project for the talks site. This folder is the site root, so a talk in
+# talks/<slug>/index.qmd is published at https://nikloynes.github.io/talks/<slug>/.
+project:
+  type: website
+
+website:
+  title: Talks
+  # Where GitHub Pages serves the site. Quarto needs it to make the 404 page's links
+  # absolute (that page is served at whatever URL was missing).
+  site-url: https://nikloynes.github.io/talks
+  navbar:
+    right:
+      - icon: github
+        href: https://github.com/nikloynes/talks
+        aria-label: Source on GitHub
+
+# Slide settings shared by every talk. Because revealjs is the only project format, a talk's
+# index.qmd needs no `format:` key. The listing page and the 404 page choose `format: html`
+# in their own front matter. (Listing html here too would render every talk twice, to the
+# same index.html.)
+format:
+  revealjs:
+    slide-number: true

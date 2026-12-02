@@ -1,0 +1,14 @@
+---
+title: Talks
+format: html
+listing:
+  contents: "*/index.qmd"
+  type: table
+  sort: date desc
+  date-format: iso
+  fields: [date, title, subtitle, author]
+  field-display-names:
+    subtitle: Event
+  sort-ui: false
+  filter-ui: false
+---
