@@ -3,6 +3,8 @@
 Slides for some talks I have given, built with [Quarto](https://quarto.org) as
 [reveal.js](https://revealjs.com) presentations.
 
+**Published at <https://nikloynes.github.io/talks/>.**
+
 ## Layout
 
 ```text
@@ -48,6 +50,13 @@ Install [Quarto](https://quarto.org/docs/get-started/), then from the repo root:
 quarto preview talks    # live preview in the browser, re-renders on save
 quarto render talks     # full build into talks/_site/
 ```
+
+## Publishing
+
+[`.github/workflows/publish.yml`](.github/workflows/publish.yml) renders the site on every
+PR, so a talk that doesn't build fails the PR. On every merge to `main` it deploys
+`talks/_site/` to GitHub Pages (Settings → Pages → Source = **GitHub Actions**). It pins the
+Quarto version, so bump it there deliberately.
 
 ## Contributing
 
