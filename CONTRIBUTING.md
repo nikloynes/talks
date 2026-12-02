@@ -9,6 +9,14 @@
 - **Humans merge PRs, once they are approved. Agents never merge PRs.**
 - Address review feedback with **new commits** on the same branch (no force-push during
   review), and reply in each review comment's thread.
+- `main`'s ruleset requires the **most recent reviewable push** (one that changes the PR's
+  diff) to be approved by someone other than whoever pushed it. So if the reviewer pushes a
+  content change to a PR themselves (for example an edit in GitHub's web editor), they can
+  no longer approve it. Instead, ask the PR's author to make the change, or have them push a
+  further content change before approving. Rewording or re-authoring commits doesn't help,
+  because a push that leaves the diff unchanged isn't a reviewable push.
+- Edits in GitHub's web editor skip the local hooks, and the editor suggests "Update <file>"
+  as the message. Replace it with a Conventional Commit message, e.g. `docs: …`.
 
 ## Naming
 
