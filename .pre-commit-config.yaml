@@ -1,0 +1,29 @@
+# Install once per clone:  uvx pre-commit@4.7.0 install
+#   (installs both the pre-commit and the commit-msg hooks, see default_install_hook_types)
+# Run on everything:       uvx pre-commit@4.7.0 run --all-files
+default_install_hook_types: [pre-commit, commit-msg]
+# Hooks run at the pre-commit stage unless they say otherwise (keeps commit-msg quiet).
+default_stages: [pre-commit, manual]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=2048"] # slides carry images; keep anything bigger out of git
+
+  # Commit messages must follow Conventional Commits (https://www.conventionalcommits.org/).
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        # Only the types python-semantic-release understands (lower case, please: CI also
+        # checks that). Keep in sync with .github/scripts/check-pr-conventions.sh.
+        args: [feat, fix, perf, build, chore, ci, docs, style, refactor, test]
