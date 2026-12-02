@@ -1,8 +1,7 @@
 # talks
 
 Slides for some talks I have given, built with [Quarto](https://quarto.org) as
-[reveal.js](https://revealjs.com) presentations and published as one small website: a page
-listing every talk, plus each talk's slides.
+[reveal.js](https://revealjs.com) presentations.
 
 ## Layout
 
