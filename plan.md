@@ -190,21 +190,31 @@ global install). Exact flags (tag-only, no commit) get verified in chunk 1's PR.
   On merge this is the first `feat:`, so the first release is `v0.1.0`.
 
 ### 3. ARC talk template + scaffolding — `feat/arc-talk-template`
-- [ ] Port the ARC template's settings into `talks/_quarto.yml`, and its CSS, title-slide
-      partial and images into `talks/_assets/` (paths resolved from the project root so every
-      talk folder picks them up).
-- [ ] Banner/logo choice as a single front-matter switch, banner by default.
-- [ ] Style the listing page to match (dark).
-- [ ] `talks/_template/index.qmd`: front matter (`title`, `subtitle`, `author`, `institute`,
-      `date`) and a few placeholder slides (sections, columns, incremental list, helper
-      classes, code block, mermaid, speaker notes).
-- [ ] `scripts/new-talk.sh`: slugify the title, refuse to overwrite, copy the template,
-      fill in the title and date.
-- [ ] One placeholder talk made with the script, to prove the listing and rendering work end
-      to end (delete it or mark it `draft: true` once a real talk exists).
-- [ ] README: "Create a new talk" section.
-- Check: the script runs; `quarto render talks` shows the talk in the listing, and its slides
-  look like the DESTinY deck (title slide, banner, colours). Screenshots in the PR.
+- [x] Port the ARC template's settings into `talks/_quarto.yml`, and its CSS, title-slide
+      partial and images into `talks/_assets/`. CSS and partial use project-absolute paths
+      (`/_assets/…`). The banner is reveal.js's `parallax-background-image`, which reveal.js
+      reads at runtime: Quarto neither rewrites nor copies it, so it's a path relative to the
+      talk (`../_assets/…`, every talk is one folder deep) and listed under
+      `project.resources`.
+- [x] Banner by default. Logo style: **two** commented front-matter lines in the template
+      (`logo: …` and `parallax-background-image: ""`), not the single switch planned. A
+      single key would need a Lua filter that sets format options, which isn't worth it for
+      a two-line, documented toggle.
+- [x] Listing and 404 pages dark (`darkly`).
+- [x] `talks/_template/index.qmd`: front matter (`title`, `subtitle`, `author`,
+      `institute`, `date`, optional title image and logo style) and placeholder slides
+      showing the helper classes, mermaid, code, a table, a quote and speaker notes.
+- [x] `scripts/new-talk.sh "Title" [--date YYYY-MM-DD]`: slugify the title (accents
+      transliterated), refuse to overwrite, copy the template, fill in the title (YAML-
+      escaped) and date.
+- [x] `talks/example-talk/`, made with the script, to prove the listing and rendering work
+      end to end. It will be public once chunk 4 publishes the site: delete it, or mark it
+      `draft: true`, once a real talk exists.
+- [x] README: "Create a new talk" section.
+- Check: the script runs (including tricky titles and error cases); `quarto render talks`
+  lists the example talk, and its slides have the banner, CSS, title-slide partial and
+  mermaid. The logo style and a title image were checked in a scratch talk. No screenshots:
+  headless Chromium can't run on this machine without installing system libraries.
 
 ### 4. CI: render on PR, deploy on `main` — `ci/render-and-publish`
 - [ ] `.github/workflows/publish.yml`:

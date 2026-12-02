@@ -6,28 +6,39 @@ Slides for some talks I have given, built with [Quarto](https://quarto.org) as
 ## Layout
 
 ```text
-.                         repo tooling: README, CONTRIBUTING, plan.md, .github/
-└── talks/                the Quarto project, which is also the site root
-    ├── _quarto.yml       settings shared by every page and talk
-    ├── index.qmd         the list of talks (a table, newest first)
+.                           repo tooling: README, CONTRIBUTING, plan.md, .github/
+├── scripts/new-talk.sh     creates a new talk from the template
+└── talks/                  the Quarto project, which is also the site root
+    ├── _quarto.yml         settings shared by every talk (the ARC look)
+    ├── _assets/            CSS, title-slide partial and ARC images
+    ├── _template/          the starter talk (never published)
+    ├── index.qmd           the list of talks (a table, newest first)
     ├── 404.qmd
-    └── <slug>/index.qmd  one folder per talk → https://nikloynes.github.io/talks/<slug>/
+    └── <slug>/index.qmd    one folder per talk → https://nikloynes.github.io/talks/<slug>/
 ```
 
-A talk's `index.qmd` needs only front matter and slides: it renders as reveal.js slides with
-the shared settings from `_quarto.yml`. The listing uses its `title`, `subtitle` (shown as
-the event), `author` and `date`.
+## Create a new talk
 
-```markdown
----
-title: My Talk
-subtitle: Some Conference 2026
-author: Nik Loynes
-date: 2026-05-19
----
-
-## First slide
+```bash
+scripts/new-talk.sh "My Talk Title"                     # dated today
+scripts/new-talk.sh "My Talk Title" --date 2026-05-19
 ```
+
+This creates `talks/my-talk-title/index.qmd` from
+[`talks/_template/index.qmd`](talks/_template/index.qmd), with the title and date filled in.
+Edit its front matter (`subtitle` is the event; the listing shows it with `title`, `author`
+and `date`), replace the example slides, and put images in the talk's own folder.
+
+Every talk gets the look of the UCL ARC Quarto slides template, as in
+`destiny-arcforum-slides`, from the shared `talks/_quarto.yml`: black background, the ARC
+banner across the top, bullets one at a time, slide numbers and `:emoji:` shortcodes. So a
+talk's `index.qmd` holds only front matter and slides, with no `format:` block. To use the
+ARC logo in the corner instead of the banner, uncomment the two lines for it in the talk's
+front matter. Anything else can be overridden per talk under `format: revealjs:`.
+
+The template shows the helper classes from
+[`talks/_assets/css/style.css`](talks/_assets/css/style.css): `.compressed-list`,
+`.no-bullet`, `.fade-dim`, `.small-caption`, `.vcenter` and `.mermaid-slide`.
 
 ## Preview locally
 

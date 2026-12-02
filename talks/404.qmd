@@ -1,6 +1,8 @@
 ---
 title: Page not found
-format: html
+format:
+  html:
+    theme: darkly # dark, to match the slides
 ---
 
 The page you asked for doesn't exist (perhaps it was moved or renamed).
