@@ -1,0 +1,7 @@
+---
+title: Page not found
+format: html
+---
+
+The page you asked for doesn't exist (perhaps it was moved or renamed).
+Try the [list of talks](/index.qmd).
