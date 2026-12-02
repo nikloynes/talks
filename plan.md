@@ -141,11 +141,9 @@ global install). Exact flags (tag-only, no commit) get verified in chunk 1's PR.
 
 ## Prerequisites (you, not a PR)
 
-- [ ] **GitHub Pages on a private repo** needs GitHub Pro/Team/Enterprise. On GitHub Free,
-      you can either make the repo public before chunk 4 goes live, or upgrade (e.g. GitHub
-      Education). Note: even on Pro the *published site is public*; only the source stays
-      private.
-- [ ] After chunk 4 merges: Settings → Pages → Source = **GitHub Actions**. (I won't change
+- [x] **GitHub Pages needs a public repo on GitHub Free.** Decided: the repo is public
+      (2026-12-02).
+- [ ] Before chunk 4 merges: Settings → Pages → Source = **GitHub Actions**. (I won't change
       repo settings.)
 
 ## Chunks (one PR each, in order)
@@ -217,17 +215,21 @@ global install). Exact flags (tag-only, no commit) get verified in chunk 1's PR.
   headless Chromium can't run on this machine without installing system libraries.
 
 ### 4. CI: render on PR, deploy on `main` — `ci/render-and-publish`
-- [ ] `.github/workflows/publish.yml`:
+- [x] `.github/workflows/publish.yml`:
   - triggers: `pull_request`, `push` to `main`, `workflow_dispatch`;
-  - `build` job: checkout → `quarto-dev/quarto-actions/setup` → `quarto render talks` →
-    `actions/upload-pages-artifact` (`talks/_site/`);
+  - `render` job: checkout → `quarto-dev/quarto-actions/setup` (Quarto pinned to 1.11.9) →
+    `quarto render talks` → on `main` only, `actions/upload-pages-artifact`
+    (`talks/_site/`);
   - `deploy` job (only on `main`): `actions/deploy-pages`, `environment: github-pages`;
   - permissions: `contents: read` by default; `pages: write` + `id-token: write` on deploy
     only;
-  - actions pinned to commit SHAs; `concurrency` group so deploys don't overlap.
-- [ ] README: link to the published site and a note on the Pages setting.
-- Check: the workflow passes on the PR (render only). After merge and the Pages setting,
-  the site is live.
+  - actions pinned to commit SHAs; `concurrency` per ref, cancelling superseded PR renders
+    but never a deployment.
+- [x] README: link to the published site and a "Publishing" section.
+- [x] Repo made public (decision: public instead of a paid plan).
+- [ ] Settings → Pages → Source = **GitHub Actions** (Nik, before merging).
+- Check: the workflow passes on the PR (render only). After merge, the site is live at
+  <https://nikloynes.github.io/talks/>.
 
 ### 5. Dependabot — `chore/dependabot` (small)
 - [ ] `.github/dependabot.yml`: weekly, grouped updates for the pinned GitHub Actions, and
@@ -251,13 +253,11 @@ global install). Exact flags (tag-only, no commit) get verified in chunk 1's PR.
 2. No executable code for now (chunk 6, on demand).
 3. Look and feel: the ARC template from `nikloynes/destiny-arcforum-slides`, banner style by
    default.
-
 4. Versioning: enforced Conventional Commits (commits, PR titles, branch names) and automatic
    semantic-version releases from `main`, as tags + GitHub Releases.
+5. Hosting: GitHub Pages from the now-public repo.
 
 ## Still open
 
-- How to handle the private-repo Pages prerequisite: make the repo public, or upgrade?
-  Needed before chunk 4 goes live, not before chunks 1–3.
 - Do you want a `CHANGELOG.md` file in the repo as well as GitHub Releases? That needs a
   GitHub App allowed to bypass the `main` ruleset (your settings change). Default: no.
