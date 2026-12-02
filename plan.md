@@ -4,7 +4,7 @@ Goal: create a new talk with one command (or by adding one folder with one `inde
 push. CI renders every PR and, on merge to `main`, publishes the site (a talk index page + each
 talk as reveal.js slides) to GitHub Pages.
 
-Two sources:
+Three sources:
 
 - **Mechanism** from [paddyroddy/talks](https://github.com/paddyroddy/talks): project layout,
   talk listing, CI. Only the mechanism is copied: none of his content, branding or personal
@@ -13,6 +13,9 @@ Two sources:
   (itself based on the [UCL ARC Quarto slides template](https://github.com/UCL-ARC/assets-and-templates/tree/main/quarto-slides)):
   black background, ARC banner, title-slide partial, `style.css`. Only the template is
   copied: none of the DESTinY talk content.
+- **Versioning and commit conventions** from
+  [ucl-ai/lab-meeting-transcript-tools](https://github.com/ucl-ai/lab-meeting-transcript-tools):
+  enforced Conventional Commits and automatic semantic-version releases from `main`.
 
 ## Repo layout and URLs
 
@@ -44,9 +47,9 @@ the repo root with talks in a `talks/` sub-folder, URLs would be `.../talks/talk
 | Publish via his composite action → `quarto publish gh-pages` (needs a hand-made `gh-pages` branch and `contents: write`) | **Replace** with the official `actions/upload-pages-artifact` + `actions/deploy-pages` (no extra branch, least privilege) |
 | Render on PRs, publish only on `main` | **Keep** |
 | GoatCounter analytics, human.json, his logo/SCSS, hide-title-slide JS | **Drop** |
-| Slugify Lua filter + QR-code include | **Drop** (maybe later, chunk 5) |
-| Jupyter execution + cache + `requirements.txt` | **Drop for now** (optional, chunk 5) |
-| Vale, typos, prettier, pre-commit via his hooks repo, Renovate, add-to-project, lychee links | **Drop** (lightweight equivalents possibly in chunks 4–5) |
+| Slugify Lua filter + QR-code include | **Drop** (maybe later, chunk 6) |
+| Jupyter execution + cache + `requirements.txt` | **Drop for now** (optional, chunk 6) |
+| Vale, typos, prettier, pre-commit via his hooks repo, Renovate, add-to-project, lychee links | **Drop** (basic pre-commit hooks in chunk 1; link checking possibly in chunk 6) |
 | All talks, figures, extensions | **Not copied** |
 
 ## What we take from the ARC template
@@ -72,30 +75,109 @@ the repo root with talks in a `talks/` sub-folder, URLs would be `.../talks/talk
 - `scripts/new-talk.sh "My Talk Title"` creates `talks/<slug>/index.qmd` from the template,
   with the title and today's date filled in. It refuses to overwrite an existing talk.
 
+## Versioning and conventions
+
+Taken from `lab-meeting-transcript-tools`. Only the versioning and commit-message mechanism is
+copied, not its Python tooling (ruff, tests, coverage and so on).
+
+### Naming
+
+| Thing | Format | Example |
+| --- | --- | --- |
+| Branch | `<type>/<short-kebab-description>` | `feat/arc-talk-template` |
+| Commit | Conventional Commit, imperative, subject ≤ 72 chars | `feat: add ARC talk template` |
+| PR title | Same as a commit subject: it becomes the commit message on a squash merge | `feat: add ARC talk template` |
+
+Types: `feat`, `fix`, `perf`, `docs`, `ci`, `chore`, `test`, `refactor`, `style`, `build`.
+The branch type matches the PR's main commit type.
+
+### What the commit types mean for a talks repo
+
+| Commits since the last release | Release | Typical change here |
+| --- | --- | --- |
+| `fix:` / `perf:` | patch (`0.1.0` → `0.1.1`) | correct a slide, fix a broken style or link |
+| `feat:` | minor (`0.1.0` → `0.2.0`) | add a talk, add a site/template feature |
+| `feat!:` or a `BREAKING CHANGE:` footer | minor while on 0.x (`major_on_zero = false`); `1.0.0` is a deliberate decision | rename/move a talk (its URL changes) |
+| only `docs:`, `ci:`, `chore:`, `test:`, `refactor:`, `style:`, `build:` | no release | README, workflows, tooling |
+
+### Enforcement
+
+- **Locally:** pre-commit with the `conventional-pre-commit` hook at the `commit-msg` stage
+  (`pre-commit install` installs both stages), plus basic file hygiene hooks.
+- **In CI, on every PR:**
+  - every commit in the PR is checked against Conventional Commits (as in the reference);
+  - the PR title is checked the same way (squash merges are allowed here);
+  - the branch name must match `<type>/…` with one of the types above;
+  - pre-commit runs on all files.
+- **Version preview:** a sticky PR comment shows the current version and the version that
+  merging the PR would release (as in the reference).
+
+### Releases: tags and GitHub Releases only
+
+Same tool as the reference
+([python-semantic-release](https://python-semantic-release.readthedocs.io/)), run on every
+push to `main`. It reads the commits since the last `vX.Y.Z` tag, decides the next version, then
+**creates the tag and a GitHub Release with grouped release notes**.
+
+The difference from the reference is deliberate. There, the release job commits a version bump
+and `CHANGELOG.md` straight to `main`. Here, the ruleset on `main` requires a PR and has no
+bypass actors, so that push would be refused. Tags aren't covered by the ruleset. So:
+
+- the version lives only in git tags (there is no version file to bump);
+- the changelog is the list of GitHub Releases, not a `CHANGELOG.md` file;
+- versions start at `0.x` (the first `feat:` gives `v0.1.0`).
+
+If you later want a `CHANGELOG.md` in the repo, it needs a GitHub App that is allowed to
+bypass the ruleset, as the reference describes. That is a settings change for you to make.
+
+Tooling for a repo that isn't a Python package: python-semantic-release is configured in a
+small config file (no `pyproject.toml` version to manage). It runs through its GitHub Action,
+pinned by SHA so Dependabot can update it. pre-commit runs locally with `uvx pre-commit` (or a
+global install). Exact flags (tag-only, no commit) get verified in chunk 1's PR.
+
 ## Prerequisites (you, not a PR)
 
 - [ ] **GitHub Pages on a private repo** needs GitHub Pro/Team/Enterprise. On GitHub Free,
-      you can either make the repo public before chunk 3 goes live, or upgrade (e.g. GitHub
+      you can either make the repo public before chunk 4 goes live, or upgrade (e.g. GitHub
       Education). Note: even on Pro the *published site is public*; only the source stays
       private.
-- [ ] After chunk 3 merges: Settings → Pages → Source = **GitHub Actions**. (I won't change
+- [ ] After chunk 4 merges: Settings → Pages → Source = **GitHub Actions**. (I won't change
       repo settings.)
 
 ## Chunks (one PR each, in order)
 
 ### 0. This plan — `docs/plan`
-- [ ] Add `plan.md`. Review and adjust the chunks before any work starts.
+- [ ] Add `plan.md`. Review and adjust the chunks before any work starts. (`docs:` → no
+      release.)
 
-### 1. Quarto project skeleton — `feat/quarto-skeleton`
+### 1. Conventional commits and automatic releases — `ci/conventional-commits-and-releases`
+- [ ] `.pre-commit-config.yaml`: `conventional-pre-commit` (commit-msg stage), plus
+      trailing-whitespace, end-of-file, check-yaml, merge-conflict and large-file hooks.
+- [ ] `.github/workflows/ci.yml`: pre-commit on all files; on PRs, check every commit
+      message, the PR title and the branch name.
+- [ ] `.github/workflows/release.yml`: python-semantic-release on push to `main` → tag and
+      GitHub Release (no commit to `main`), `contents: write` on that job only.
+- [ ] `.github/workflows/version-preview.yml`: sticky "Version preview" comment on each PR.
+- [ ] semantic-release config: `tag_format = "v{version}"`, `allow_zero_version = true`,
+      `major_on_zero = false`, releases only from `main`.
+- [ ] `.github/pull_request_template.md`, `CONTRIBUTING.md` (workflow, naming, versioning
+      tables above) and a repo `CLAUDE.md` for agents (rules: never bump versions or tag by
+      hand, never merge, one chunk per PR).
+- Check: CI passes on the PR; deliberately bad commit/title/branch examples fail the hook
+  and CI locally (shown in the PR); the version preview comment appears, saying "no release"
+  (this PR is `ci:`).
+
+### 2. Quarto project skeleton — `feat/quarto-skeleton`
 - [ ] `talks/_quarto.yml`: `project.type: website`, site title, navbar link to the repo,
-      `format.revealjs` set to plain defaults for now (the ARC look comes in chunk 2).
+      `format.revealjs` set to plain defaults for now (the ARC look comes in chunk 3).
 - [ ] `talks/index.qmd`: table listing of talks (title, subtitle/event, date), newest first.
 - [ ] `talks/404.qmd`.
 - [ ] `.gitignore` for `_site/`, `.quarto/`, `*.quarto_ipynb`.
 - [ ] README: how to preview locally (`quarto preview talks`) and the repo layout.
 - Check: `quarto render talks` succeeds locally and produces `talks/_site/index.html`.
+  On merge this is the first `feat:`, so the first release is `v0.1.0`.
 
-### 2. ARC talk template + scaffolding — `feat/talk-template`
+### 3. ARC talk template + scaffolding — `feat/arc-talk-template`
 - [ ] Port the ARC template's settings into `talks/_quarto.yml`, and its CSS, title-slide
       partial and images into `talks/_assets/` (paths resolved from the project root so every
       talk folder picks them up).
@@ -112,7 +194,7 @@ the repo root with talks in a `talks/` sub-folder, URLs would be `.../talks/talk
 - Check: the script runs; `quarto render talks` shows the talk in the listing, and its slides
   look like the DESTinY deck (title slide, banner, colours). Screenshots in the PR.
 
-### 3. CI: render on PR, deploy on `main` — `ci/render-and-publish`
+### 4. CI: render on PR, deploy on `main` — `ci/render-and-publish`
 - [ ] `.github/workflows/publish.yml`:
   - triggers: `pull_request`, `push` to `main`, `workflow_dispatch`;
   - `build` job: checkout → `quarto-dev/quarto-actions/setup` → `quarto render talks` →
@@ -125,11 +207,12 @@ the repo root with talks in a `talks/` sub-folder, URLs would be `.../talks/talk
 - Check: the workflow passes on the PR (render only). After merge and the Pages setting,
   the site is live.
 
-### 4. Repo hygiene — `chore/linting` (small)
-- [ ] `.github/dependabot.yml` to keep the pinned action SHAs up to date.
-- [ ] Optional: minimal pre-commit (end-of-file, trailing whitespace, yamllint) + a CI job.
+### 5. Dependabot — `chore/dependabot` (small)
+- [ ] `.github/dependabot.yml`: weekly, grouped updates for the pinned GitHub Actions, and
+      for pre-commit hooks if Dependabot's pre-commit support is available; Dependabot
+      commit messages use the `chore`/`ci` prefixes so they pass the checks.
 
-### 5. Optional extras — one small PR each, only if wanted
+### 6. Optional extras — one small PR each, only if wanted
 - [ ] **Executable code cells.** Quarto can *run* code in a slide at render time (e.g. a
       Python block that draws a chart with matplotlib; its output, not the code, ends up on
       the slide). That needs Python and the packages installed in CI, plus caching so renders
@@ -143,11 +226,16 @@ the repo root with talks in a `talks/` sub-folder, URLs would be `.../talks/talk
 
 1. Talks live under `talks/`, which is also the Quarto project root, so URLs are
    `https://nikloynes.github.io/talks/<slug>/` (no `talks/talks/`).
-2. No executable code for now (chunk 5, on demand).
+2. No executable code for now (chunk 6, on demand).
 3. Look and feel: the ARC template from `nikloynes/destiny-arcforum-slides`, banner style by
    default.
+
+4. Versioning: enforced Conventional Commits (commits, PR titles, branch names) and automatic
+   semantic-version releases from `main`, as tags + GitHub Releases.
 
 ## Still open
 
 - How to handle the private-repo Pages prerequisite: make the repo public, or upgrade?
-  Needed before chunk 3 goes live, not before chunks 1–2.
+  Needed before chunk 4 goes live, not before chunks 1–3.
+- Do you want a `CHANGELOG.md` file in the repo as well as GitHub Releases? That needs a
+  GitHub App allowed to bypass the `main` ruleset (your settings change). Default: no.
