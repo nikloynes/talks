@@ -1,0 +1,96 @@
+---
+# Starter talk. Create a new talk from it with:  scripts/new-talk.sh "My Talk Title"
+# (Quarto never publishes this folder: its name starts with an underscore.)
+# The listing on the home page shows the date, title, subtitle (as "Event") and author.
+title: "TALK TITLE"
+subtitle: "Event name, e.g. ARC Forum 2026"
+author: Nik Loynes
+institute: Centre for Advanced Research Computing
+date: TALK-DATE
+# An image on the title slide (put it in this talk's folder):
+# title-image: figures/title.png
+# title-image-width: 40%
+# resources: [figures/title.png]
+#
+# Logo style instead of the banner: the ARC logo in the bottom-right corner.
+# logo: /_assets/images/arc-logo.svg
+# parallax-background-image: ""
+---
+
+# Section heading
+
+## A slide with a list
+
+Bullets appear one at a time (`incremental: true` for every talk).
+
+- First point
+- Second point
+- Third point :rocket:
+
+::: {.notes}
+Speaker notes: press `S` during the talk to open the speaker view.
+:::
+
+## Two columns
+
+::: {.columns}
+::: {.column width="55%"}
+::: {.compressed-list}
+- A tighter list with `.compressed-list`
+- Less space between items
+- Handy next to a figure
+:::
+:::
+
+::: {.column width="45%"}
+![](/_assets/images/placeholder.svg){width="100%"}
+
+[A caption with `.small-caption`]{.small-caption}
+:::
+:::
+
+## Lists without bullets
+
+::: {.no-bullet}
+- ✅ Done
+- ⏳ In progress
+- ❌ Not started
+:::
+
+## Dimming earlier points
+
+::: {.nonincremental}
+- [This point fades once the next one appears]{.fragment .fade-dim}
+- [The current point]{.fragment}
+:::
+
+## A diagram {.mermaid-slide}
+
+```{mermaid}
+flowchart LR
+  A[Write slides] --> B[Open a PR] --> C[Merge] --> D[Published]
+```
+
+## Code
+
+```python
+def greet(name: str) -> str:
+    return f"Hello, {name}!"
+```
+
+## A table
+
+| Column | Another column |
+|--------|----------------|
+| Value  | Value          |
+| Value  | Value          |
+
+## A quote
+
+> Something worth quoting, styled for a black background.
+
+## {.vcenter}
+
+::: {.vcenter}
+Thank you! Questions?
+:::
