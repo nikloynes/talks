@@ -232,9 +232,13 @@ global install). Exact flags (tag-only, no commit) get verified in chunk 1's PR.
   <https://nikloynes.github.io/talks/>.
 
 ### 5. Dependabot — `chore/dependabot` (small)
-- [ ] `.github/dependabot.yml`: weekly, grouped updates for the pinned GitHub Actions, and
-      for pre-commit hooks if Dependabot's pre-commit support is available; Dependabot
-      commit messages use the `chore`/`ci` prefixes so they pass the checks.
+- [x] `.github/dependabot.yml`: weekly, grouped updates with a 7-day cooldown for the pinned
+      GitHub Actions (`ci(deps): …`) and the pre-commit hook revisions (`chore(deps): …`).
+      These messages pass the CI naming checks and never release on their own.
+- [x] Added: `check-jsonschema` pre-commit hooks validating the workflows and
+      `dependabot.yml` against their schemas (catches e.g. a missing `runs-on`).
+- Not covered by Dependabot, so bump by hand: the Quarto version in `publish.yml`, and the
+  pre-commit version run through `uvx`.
 
 ### 6. Optional extras — one small PR each, only if wanted
 - [ ] **Executable code cells.** Quarto can *run* code in a slide at render time (e.g. a

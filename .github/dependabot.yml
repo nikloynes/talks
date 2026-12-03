@@ -1,0 +1,38 @@
+# Weekly, grouped updates for everything pinned in this repo that Dependabot can track.
+# Commit messages and PR titles are Conventional Commits (`ci(deps): …`, `chore(deps): …`),
+# so they pass the CI naming checks and never trigger a release on their own. Dependabot's
+# `dependabot/…` branches are exempt from the branch-name check.
+#
+# Not covered by Dependabot, so bump these by hand: the Quarto version in
+# .github/workflows/publish.yml and the pre-commit version run through `uvx`
+# (CONTRIBUTING.md, CLAUDE.md, .pre-commit-config.yaml, ci.yml, pull_request_template.md).
+version: 2
+updates:
+  # Actions pinned by commit SHA in .github/workflows/
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week after a release before proposing it (supply-chain hygiene).
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+      include: scope
+
+  # Hook revisions in .pre-commit-config.yaml
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      pre-commit:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope
