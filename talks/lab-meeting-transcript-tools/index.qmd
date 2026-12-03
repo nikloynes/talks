@@ -9,12 +9,11 @@ date: 2026-12-03
 
 ## The idea
 
-Our lab meetings produce decisions, ideas and action items, and then they're gone.
-
 - **Capture** every Teams meeting's transcript, automatically
 - **Archive** it somewhere we control
 - **Summarise** it with our own LLM: topics, decisions, action items
-- **Search** across all of it, for people *and* for agents
+- **Search** across all of it
+- **Scale** beyond our lab: could the same setup work across the organisation?
 
 ::: {.notes}
 Code: github.com/ucl-ai/lab-meeting-transcript-tools (internal to the ucl-ai org).
@@ -23,13 +22,13 @@ Code: github.com/ucl-ai/lab-meeting-transcript-tools (internal to the ucl-ai org
 ## Where we are
 
 ::: {.no-bullet .nonincremental}
-- ✅ Transcripts fetched from Microsoft Graph, unattended
+- ✅ Transcripts fetched from Microsoft Graph automatically, on a schedule (no manual downloads)
 - ✅ Manual import, for anything Graph can't reach
 - ✅ An archive in S3, with a searchable database built from it
 - ✅ Scheduled runs on GitHub Actions, retention and deletion
 - ⏳ Speaker names: waiting on a Teams tenant setting
 - ❌ LLM summaries, links to GitHub and Jira, related meetings
-- ❌ Datasette and an MCP server for agents
+- ❌ Datasette, and an MCP server: ask an AI assistant "what did we decide about X?"
 :::
 
 ## How it fits together {.mermaid-slide}
@@ -75,12 +74,13 @@ The masked structure: letters become "a", digits "9". It showed WebVTT without t
 cue IDs or voice tags. Enough to write a parser without anyone seeing a transcript.
 :::
 
-## One meeting, one ID
+## An ID for every meeting in a series
 
 The same meeting can arrive from Graph *or* by hand, so its ID can't depend on how:
 
 ```python
 def meeting_uid(series_slug: str, scheduled_start: datetime) -> str:
+    # The scheduled time of day, to the minute, not just the date:
     start = scheduled_start.astimezone(UTC).replace(second=0, microsecond=0)
     key = f"{series_slug}|{start:%Y-%m-%dT%H:%MZ}"
     return hashlib.sha256(key.encode()).hexdigest()[:16]
@@ -100,9 +100,9 @@ meetings/friday-standup/2026/2026-12-01_<uid>/
 ```
 
 - The **database is derived**: rebuilt from every `meta.json` in seconds
-- No migrations, no merge conflicts; a schema change just means a rebuild
+- This approach means no migrations and no merge conflicts
 
-## Running unattended
+## Running on a schedule
 
 - **GitHub Actions**, every 30 minutes in working hours, plus a nightly sweep
 - Each run: fetch from Graph → ingest the inbox → publish the database
@@ -121,21 +121,6 @@ uv run meetingtools meetings search "pipeline" --json   # for agents
 
 - Or open the snapshot in **Datasette**: `uvx datasette meetings.db`
 - Full-text search over titles, summaries and transcripts
-
-## Privacy by design
-
-Transcripts are personal data, so:
-
-- Only meetings someone **deliberately configured**; no calendar scraping
-- Logs show IDs, dates and counts: **never names or text**
-- Join links live in **secrets**, not in the repo
-- **Retention** setting + `meetingtools purge` for erasure requests
-- LLM calls will go only through **our own** LiteLLM proxy
-
-::: {.notes}
-Before production use: check with UCL's data protection guidance (a DPIA may be needed),
-and tell participants that meetings are transcribed and summarised.
-:::
 
 ## How it's built
 
@@ -164,7 +149,7 @@ and tell participants that meetings are transcribed and summarised.
 - **Speaker names**, once UCL switches them on (then re-fetch)
 - **Summaries** with our LiteLLM proxy: topics, decisions, action items
 - **Links** to GitHub issues and Jira, and related meetings
-- **Datasette** built in, and an **MCP server** for agents
+- **Datasette** built in, and an **MCP server** so AI assistants can query past meetings
 - Later, maybe: a hosted Datasette behind UCL sign-in
 
 ## {.vcenter}
