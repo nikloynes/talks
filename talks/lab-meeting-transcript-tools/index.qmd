@@ -80,7 +80,7 @@ The same meeting can arrive from Graph *or* by hand, so its ID can't depend on h
 
 ```python
 def meeting_uid(series_slug: str, scheduled_start: datetime) -> str:
-    # The scheduled time of day, to the minute, not just the date:
+    # scheduled time of day
     start = scheduled_start.astimezone(UTC).replace(second=0, microsecond=0)
     key = f"{series_slug}|{start:%Y-%m-%dT%H:%MZ}"
     return hashlib.sha256(key.encode()).hexdigest()[:16]
